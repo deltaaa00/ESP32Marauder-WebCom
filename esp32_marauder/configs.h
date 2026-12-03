@@ -507,6 +507,7 @@
     //#define FLIPPER_ZERO_HAT
     //#define HAS_BATTERY
     #define HAS_BT
+    #define HAS_ACT_LED
     #define HAS_IDF_3
     #define HAS_NIMBLE_2
     //#define HAS_BUTTONS
@@ -3550,6 +3551,8 @@
 
     #ifdef MARAUDER_V8
       #define ACT_LED_PIN 28
+    #elif defined(GENERIC_ESP32)
+      #define ACT_LED_PIN 25
     #endif
 
   #endif
