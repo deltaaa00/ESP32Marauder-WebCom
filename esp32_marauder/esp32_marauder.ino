@@ -348,8 +348,18 @@ void setup()
 
   #ifdef HAS_ACT_LED
     pinMode(ACT_LED_PIN, OUTPUT);
-    delay(100);
     digitalWrite(ACT_LED_PIN, LOW);
+    #ifdef WEB_COM
+      // Three visible boot blinks confirm the external activity LED wiring.
+      for (uint8_t blink = 0; blink < 3; ++blink) {
+        digitalWrite(ACT_LED_PIN, HIGH);
+        delay(250);
+        digitalWrite(ACT_LED_PIN, LOW);
+        delay(250);
+      }
+    #else
+      delay(100);
+    #endif
   #endif
 
   #ifdef HAS_C5_SD
