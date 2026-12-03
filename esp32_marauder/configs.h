@@ -3552,7 +3552,7 @@
     #ifdef MARAUDER_V8
       #define ACT_LED_PIN 28
     #elif defined(GENERIC_ESP32)
-      #define ACT_LED_PIN 25
+      #define ACT_LED_PIN 22
     #endif
 
   #endif
