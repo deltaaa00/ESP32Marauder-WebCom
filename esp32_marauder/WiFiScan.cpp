@@ -1976,6 +1976,44 @@ bool WiFiScan::isFlockCamera(const uint8_t* payload, size_t len, const String& n
   return true;
 }
 
+#ifdef WEB_COM
+void WiFiScan::runWebScan() {
+  // Arduino's active scan is more reliable than promiscuous capture on a
+  // screenless board that normally hosts the WebCom access point.
+  WiFi.mode(WIFI_AP_STA);
+  Serial.println("WebCom: scanning 2.4 GHz Wi-Fi channels...");
+  int16_t found = WiFi.scanNetworks(false, true);
+  if (found < 0) {
+    Serial.printf("WebCom: Wi-Fi scan failed (%d)\n", found);
+    return;
+  }
+
+  for (int i = 0; i < access_points->size(); ++i) {
+    AccessPoint old = access_points->get(i);
+    delete old.stations;
+  }
+  clearList(CLEAR_APS);
+
+  for (int16_t i = 0; i < found && i < 64; ++i) {
+    if (!checkMem(sizeof(AccessPoint) + sizeof(LinkedList<uint16_t>) + 128))
+      break;
+    AccessPoint ap{};
+    ap.essid = WiFi.SSID(i);
+    ap.channel = static_cast<uint8_t>(WiFi.channel(i));
+    WiFi.BSSID(i, ap.bssid);
+    ap.rssi = static_cast<int8_t>(WiFi.RSSI(i));
+    ap.sec = static_cast<uint8_t>(WiFi.encryptionType(i));
+    ap.selected = false;
+    ap.last_seen_ms = millis();
+    ap.stations = new LinkedList<uint16_t>();
+    access_points->add(ap);
+  }
+  WiFi.scanDelete();
+  Serial.printf("WebCom: found %d networks, saved %d; run list -a\n",
+                found, access_points->size());
+}
+#endif
+
 void WiFiScan::RunSetup() {
   if (ieee80211_raw_frame_sanity_check(31337, 0, 0) == 1)
     this->wsl_bypass_enabled = true;

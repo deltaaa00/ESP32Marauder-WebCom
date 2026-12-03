@@ -283,6 +283,13 @@ void CommandLine::startScanFromCLI(int scan_mode, uint16_t color, const char* sc
 void CommandLine::runCommand(String input) {
   if (input == "") return;
 
+  #ifdef WEB_COM
+    if (input == "webscan") {
+      wifi_scan_obj.runWebScan();
+      return;
+    }
+  #endif
+
   if(wifi_scan_obj.scanning() && wifi_scan_obj.currentScanMode == WIFI_SCAN_GPS_NMEA){
     if(input != STOPSCAN_CMD) return;    
   }
@@ -295,6 +302,9 @@ void CommandLine::runCommand(String input) {
   // Help
   if (cmd_args.get(0) == HELP_CMD) {
     Serial.println(HELP_HEAD);
+    #ifdef WEB_COM
+      Serial.println("webscan - scan nearby 2.4 GHz access points for WebCom");
+    #endif
     Serial.println(HELP_CH_CMD);
     Serial.println(HELP_SETTINGS_CMD);
     Serial.println(HELP_GEOFENCE_CMD);

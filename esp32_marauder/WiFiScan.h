@@ -1199,6 +1199,9 @@ class WiFiScan
     void displayAnalyzerString(String str);
     String security_int_to_string(int security_type);
     void RunSetup();
+    #ifdef WEB_COM
+      void runWebScan();
+    #endif
     int clearList(uint8_t list_type);
     bool addSSID(String essid);
     int generateSSIDs(int count = 20);
