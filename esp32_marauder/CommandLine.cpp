@@ -94,8 +94,15 @@ void CommandLine::main(uint32_t currentTime) {
       Serial.print("> ");
       Serial.println(input);
     }
+    if (input == "" && webCom.takeRepeatRequest()) {
+      repeatLastCommand(durationSeconds);
+      return;
+    }
   #endif
 
+  if (input.length() && input != STOPSCAN_CMD && input != HELP_CMD &&
+      input != "webscan")
+    lastCommand = input;
   this->runCommand(input);
 
   #ifdef WEB_COM
@@ -105,6 +112,23 @@ void CommandLine::main(uint32_t currentTime) {
 
   if (input != "")
     Serial.print("> ");
+}
+
+void CommandLine::repeatLastCommand(uint16_t durationSeconds) {
+  if (!lastCommand.length()) {
+    Serial.println(F("No previous command to repeat"));
+    return;
+  }
+  if (wifi_scan_obj.currentScanMode != WIFI_SCAN_OFF) {
+    Serial.println(F("Cannot repeat while a scan is active; wait for it to stop"));
+    return;
+  }
+  Serial.print(F("Repeating: "));
+  Serial.println(lastCommand);
+  String command = lastCommand;
+  this->runCommand(command);
+  if (wifi_scan_obj.currentScanMode != WIFI_SCAN_OFF)
+    webCom.armTimedAction(durationSeconds);
 }
 
 LinkedList<String> CommandLine::parseCommand(String input, char* delim) {

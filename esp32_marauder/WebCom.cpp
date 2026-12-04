@@ -29,6 +29,14 @@ bool WebCom::takeCommand(String& command, uint16_t& seconds) {
   return found;
 }
 
+bool WebCom::takeRepeatRequest() {
+  portENTER_CRITICAL(&lock);
+  bool requested = repeatRequested;
+  repeatRequested = false;
+  portEXIT_CRITICAL(&lock);
+  return requested;
+}
+
 void WebCom::armTimedAction(uint16_t seconds) {
   actionStartedAt = millis();
   actionDurationMs = static_cast<uint32_t>(seconds) * 1000;
@@ -36,6 +44,17 @@ void WebCom::armTimedAction(uint16_t seconds) {
 }
 
 void WebCom::poll(WiFiScan& scanner) {
+  const bool buttonDown = digitalRead(WEBCOM_REPEAT_BUTTON_PIN) == LOW;
+  if (buttonDown != repeatButtonWasDown && millis() - repeatButtonChangedAt >= 35) {
+    repeatButtonChangedAt = millis();
+    repeatButtonWasDown = buttonDown;
+    if (buttonDown) {
+      portENTER_CRITICAL(&lock);
+      repeatRequested = true;
+      portEXIT_CRITICAL(&lock);
+    }
+  }
+
   if (actionTimerActive) {
     if (scanner.currentScanMode == WIFI_SCAN_OFF) {
       actionTimerActive = false;

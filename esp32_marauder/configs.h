@@ -508,6 +508,7 @@
     //#define HAS_BATTERY
     #define HAS_BT
     #define HAS_ACT_LED
+    #define WEBCOM_REPEAT_BUTTON_PIN 22
     #define HAS_IDF_3
     #define HAS_NIMBLE_2
     //#define HAS_BUTTONS
@@ -3552,7 +3553,7 @@
     #ifdef MARAUDER_V8
       #define ACT_LED_PIN 28
     #elif defined(GENERIC_ESP32)
-      #define ACT_LED_PIN 22
+      #define ACT_LED_PIN 23
     #endif
 
   #endif

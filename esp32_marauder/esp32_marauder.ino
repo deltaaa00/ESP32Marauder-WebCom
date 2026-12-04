@@ -362,6 +362,10 @@ void setup()
     #endif
   #endif
 
+  #ifdef WEB_COM
+    pinMode(WEBCOM_REPEAT_BUTTON_PIN, INPUT_PULLUP);
+  #endif
+
   #ifdef HAS_C5_SD
     sharedSPI.begin(SD_SCK, SD_MISO, SD_MOSI);
     delay(100);

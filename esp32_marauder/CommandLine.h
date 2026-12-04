@@ -285,6 +285,9 @@ class CommandLine {
     void RunSetup();
     void main(uint32_t currentTime);
     void runCommand(String input);
+    void repeatLastCommand(uint16_t durationSeconds);
+  private:
+    String lastCommand;
 };
 
 #endif

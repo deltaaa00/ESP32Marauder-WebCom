@@ -12,6 +12,7 @@ class WebCom {
   void begin();
   void poll(WiFiScan& scanner);
   void armTimedAction(uint16_t seconds);
+  bool takeRepeatRequest();
   void append(uint8_t byte);
   bool takeCommand(String& command, uint16_t& seconds);
 
@@ -27,6 +28,9 @@ class WebCom {
   bool actionTimerActive = false;
   uint32_t actionStartedAt = 0;
   uint32_t actionDurationMs = 10000;
+  bool repeatRequested = false;
+  bool repeatButtonWasDown = false;
+  uint32_t repeatButtonChangedAt = 0;
 };
 
 extern WebCom webCom;
